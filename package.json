@@ -1,0 +1,33 @@
+{
+  "name": "uxrover",
+  "version": "0.2.7",
+  "homepage": "https://uxrover.com",
+  "description": "UXRover local tool: adds the walkthrough guide to your project, checks the evidence and builds the report. Uploads nothing.",
+  "type": "module",
+  "bin": {
+    "uxrover": "bin/uxrover.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skill",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT",
+  "keywords": [
+    "ux",
+    "usability",
+    "mcp",
+    "audit"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uxrover/uxrover.git"
+  }
+}

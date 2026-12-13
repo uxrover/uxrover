@@ -1,0 +1,78 @@
+# UXRover
+
+Your AI walks your site or app like a new customer and tells you what a real customer would trip over.
+
+UXRover gives your own AI coding agent (Claude Code, Cursor, Codex) a method and a rule set: it walks a real flow (sign-up, checkout, booking, cancel…) step by step, takes screenshots, checks each page against **806 cited UX rules**, plus **US (145)** and **EU (135, 12 countries)** consumer-law rules when you ask for them, and writes a local report with annotated screenshots and fix prompts.
+
+- Website and docs: https://uxrover.com
+- Sample report: https://uxrover.com/sample/harbor-en.html
+- Privacy: https://uxrover.com/privacy
+
+> UXRover flags likely issues against cited rules. It is not legal advice.
+
+## What's in this repo
+
+| Folder | What it is |
+|---|---|
+| `plugin/` | The Claude plugin: the UXRover MCP connection plus the walkthrough skill |
+| `bin/`, `src/`, `skill/` | The `uxrover` npm CLI: adds the walkthrough guide to your project, checks the evidence and builds the report. It makes no network requests |
+
+The rules and the scenario method are served by the UXRover MCP server (`https://uxrover.com/v1/mcp`). They are not in this repo.
+
+## What leaves your machine
+
+Your URL, page content and screenshots are **never sent to UXRover**. Your AI drives the browser on your machine and writes the report in your project. UXRover only learns the scenario: the flow, device, product type, region and language, so it can return the right rules.
+
+## Get started
+
+1. Get a free API key at [uxrover.com](https://uxrover.com). The free plan has 10 checks a month and needs no card. Pro adds all rules and the US and EU packs.
+2. Connect UXRover to your AI:
+
+**Claude Code (plugin)**
+
+```
+/plugin marketplace add uxrover/uxrover
+/plugin install uxrover@uxrover
+```
+
+It asks for your API key when it's enabled.
+
+**Claude Code (MCP only)**
+
+```
+claude mcp add --transport http uxrover https://uxrover.com/v1/mcp --header "Authorization: Bearer <your key>"
+npx uxrover init
+```
+
+**Cursor**: add this to `.cursor/mcp.json`, then run `npx uxrover init`:
+
+```json
+{
+  "mcpServers": {
+    "uxrover": {
+      "url": "https://uxrover.com/v1/mcp",
+      "headers": { "Authorization": "Bearer <your key>" }
+    }
+  }
+}
+```
+
+**Codex**: the Connect page on [uxrover.com](https://uxrover.com) has the steps.
+
+3. Your AI also needs a browser tool, such as Playwright MCP. The walkthrough skill offers to install one if it's missing.
+4. Ask your AI: *"Check the checkout flow on localhost:3000 with UXRover, region US."*
+
+## CLI
+
+```
+npx uxrover init              # add the walkthrough guide to your project
+npx uxrover check             # check the evidence in the latest walkthrough
+npx uxrover report [record]   # build uxrover-report.html and .md
+npx uxrover site [plan]       # whole-site overview from .uxrover/site/<run>.json
+```
+
+Requires Node 18 or later. It's early, so commands and the report format may still change.
+
+## Support
+
+support@uxrover.com

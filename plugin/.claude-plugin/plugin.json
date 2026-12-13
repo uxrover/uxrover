@@ -1,0 +1,30 @@
+{
+  "name": "uxrover",
+  "version": "0.2.7",
+  "description": "Your AI walks your site or app like a new customer, checking cited UX rules and US and EU consumer-law rules, then writes a local report with screenshots and fixes.",
+  "author": {
+    "name": "UXRover",
+    "email": "support@uxrover.com",
+    "url": "https://uxrover.com"
+  },
+  "homepage": "https://uxrover.com",
+  "repository": "https://github.com/uxrover/uxrover",
+  "keywords": [
+    "ux",
+    "usability",
+    "audit",
+    "consumer-law",
+    "checkout",
+    "mcp"
+  ],
+  "userConfig": {
+    "api_key": {
+      "title": "UXRover API key",
+      "description": "Your UXRover API key. Get a free one (10 checks a month, no card) at https://uxrover.com",
+      "sensitive": true,
+      "type": "string"
+    }
+  },
+  "license": "MIT",
+  "privacyPolicyUrl": "https://uxrover.com/privacy"
+}

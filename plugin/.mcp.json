@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "uxrover": {
+      "type": "http",
+      "url": "https://uxrover.com/v1/mcp",
+      "headers": { "Authorization": "Bearer ${user_config.api_key}" }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "uxrover",
+  "owner": {
+    "name": "UXRover",
+    "email": "support@uxrover.com"
+  },
+  "metadata": {
+    "description": "UXRover: your AI walks your site like a new customer and checks cited UX and consumer-law rules."
+  },
+  "plugins": [
+    {
+      "name": "uxrover",
+      "source": "./plugin",
+      "description": "Your AI walks your site or app like a new customer, checking cited UX rules and US and EU consumer-law rules, then writes a local report with screenshots and fixes."
+    }
+  ]
+}

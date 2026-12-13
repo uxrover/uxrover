@@ -1,0 +1,5 @@
+---
+description: UXRover walkthrough — check this project's site or phone app like a first-time visitor and write a local UX report (用 UXRover 走查)
+alwaysApply: false
+---
+When the user asks to check UX or run UXRover, follow the steps in `.uxrover/SKILL.md` (written by `npx uxrover init`). Reply and write the report in the user's language.
