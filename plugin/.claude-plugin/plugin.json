@@ -20,9 +20,10 @@
   "userConfig": {
     "api_key": {
       "title": "UXRover API key",
-      "description": "Your UXRover API key. Get a free one (10 checks a month, no card) at https://uxrover.com",
+      "description": "Your UXRover API key from https://uxrover.com (free: 10 checks a month, no card). Leave it empty to try 2 checks a month with the core rules.",
       "sensitive": true,
-      "type": "string"
+      "type": "string",
+      "required": false
     }
   },
   "license": "MIT",

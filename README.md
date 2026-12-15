@@ -25,7 +25,7 @@ Your URL, page content and screenshots are **never sent to UXRover**. Your AI dr
 
 ## Get started
 
-1. Get a free API key at [uxrover.com](https://uxrover.com). The free plan has 10 checks a month and needs no card. Pro adds all rules and the US and EU packs.
+1. Get a free API key at [uxrover.com](https://uxrover.com). The free plan has 10 checks a month and needs no card. Pro adds all rules and the US and EU packs. To try it first, leave the key out: 2 checks a month with the core rules.
 2. Connect UXRover to your AI:
 
 **Claude Code (plugin)**
@@ -35,7 +35,7 @@ Your URL, page content and screenshots are **never sent to UXRover**. Your AI dr
 /plugin install uxrover@uxrover
 ```
 
-It asks for your API key when it's enabled.
+It asks for your API key when it's enabled; leave it empty to use the trial.
 
 **Claude Code (MCP only)**
 
