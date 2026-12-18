@@ -1,6 +1,6 @@
 {
   "name": "uxrover",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "homepage": "https://uxrover.com",
   "description": "UXRover local tool: adds the walkthrough guide to your project, checks the evidence and builds the report. Uploads nothing.",
   "type": "module",
