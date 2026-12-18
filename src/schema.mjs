@@ -9,7 +9,7 @@ export const STATUS = { ...COMPARE, new: "新出现" };
 /** Screenshot types the report embeds, by file extension. */
 export const IMAGE_MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif" };
 export const DEVICE = { desktop: "桌面网页", mobile_web: "手机网页", app: "手机 App" };
-export const REGION = { us: "美国", eu: "欧盟" };
+export const REGION = { us: "美国", eu: "欧盟", uk: "英国" };
 /** promises[].checks[].result: did a promise made on one page still hold on a later one. */
 export const PROMISE = { kept: "算数", broken: "对不上", unclear: "没法确认" };
 /** General rules are CAN-000123; region-pack rules carry their region (US-0001). */

@@ -23,7 +23,7 @@ export const str = (v) => (v == null ? "" : typeof v === "string" ? v : typeof v
 export const num = (v, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v != null ? Number(v) : d);
 export const pad = (n) => String(n).padStart(2, "0");
 /** Internal rule ids (CAN-000279, US-0012) are for machines; never show them to readers. */
-const ID = String.raw`(?:CAN-\d+|(?:US|EU)-\d{4})`;
+const ID = String.raw`(?:CAN-\d+|[A-Z]{2}-\d{4})`;
 const scrub = (s) => str(s).replace(new RegExp(String.raw`[（(]\s*${ID}\s*[）)]`, "g"), "").replace(new RegExp(String.raw`\s*\b${ID}\b`, "g"), "");
 const escRaw = (s) => str(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 /** escape reader-visible text */
