@@ -11,7 +11,7 @@
     {
       "name": "uxrover",
       "source": "./plugin",
-      "description": "Your AI walks your site or app like a new customer, checking cited UX rules and US, EU, UK and Australian consumer-law rules, then writes a local report with screenshots and fixes."
+      "description": "Your AI walks your site or app like a new customer, checking cited UX rules and US, EU, UK, Australian and Canadian consumer-law rules, then writes a local report with screenshots and fixes."
     }
   ]
 }
