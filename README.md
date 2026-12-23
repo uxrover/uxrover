@@ -2,7 +2,7 @@
 
 Your AI walks your site or app like a new customer and tells you what a real customer would trip over.
 
-UXRover gives your own AI coding agent (Claude Code, Cursor, Codex) a method and a rule set: it walks a real flow (sign-up, checkout, booking, cancel…) step by step, takes screenshots, checks each page against **806 cited UX rules**, plus **US (145)**, **EU (147, 13 countries plus Norway)**, **UK (92)**, **Australia (90)**, **Canada (94)**, **New Zealand (75)**, **Singapore (71)** and **Switzerland (74)**, **the UAE (68)** and **Hong Kong (73)** consumer-law rules when you ask for them, and writes a local report with annotated screenshots and fix prompts.
+UXRover gives your own AI coding agent (Claude Code, Cursor, Codex) a method and a rule set: it walks a real flow (sign-up, checkout, booking, cancel…) step by step, takes screenshots, checks each page against **806 cited UX rules**, plus **US (145)**, **EU (147, 13 countries plus Norway)**, **UK (92)**, **Australia (90)**, **Canada (94)**, **New Zealand (75)**, **Singapore (71)**, **Switzerland (74)**, **the UAE (68)** and **Hong Kong (73)** consumer-law rules when you ask for them, and writes a local report with annotated screenshots and fix prompts.
 
 - Website and docs: https://uxrover.com
 - Sample report: https://uxrover.com/sample/harbor-en.html
