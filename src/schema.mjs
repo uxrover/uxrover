@@ -1,6 +1,9 @@
 // The uxproof-report.v1 vocabularies: the keys are what the record holds (the validator checks them). The Chinese
 // labels here are the zh set; i18n.mjs has every reader-visible label in both languages.
 export const SEVERITY = { high: "高", medium: "中", low: "低" };
+/** findings[].legal_effect (optional): what the law does about the problem when it isn't a breach. void_term: writing the
+ *  term isn't an offence, but it may not bind the customer, so the report must not read as "breaks the law". */
+export const LEGAL_EFFECT = { void_term: "条款可能无效" };
 export const MILESTONE = { reached: "到达", stopped: "停下", missed: "没走到" };
 /** compare.items[].state: what happened to an earlier finding this time. */
 export const COMPARE = { still: "仍存在", gone: "没再出现", unknown: "无法确认", back: "又出现了" };

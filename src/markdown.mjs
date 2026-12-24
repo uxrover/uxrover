@@ -61,7 +61,7 @@ export function renderMarkdown(report, { previous } = {}) {
   }
 
   for (const f of M.findings) {
-    out.push(`## ${pad(f.no)} · ${T.SEVERITY[f.severity]} · ${one(f.title)}`);
+    out.push(`## ${pad(f.no)} · ${T.SEVERITY[f.severity]} · ${f.legal_effect ? `${T.LEGAL_EFFECT[f.legal_effect]} · ` : ""}${one(f.title)}`);
     const shots = arr(f.frames).filter(Boolean).map((fr) => `${one(fr.shot)}${arr(fr.boxes).length ? T.mdBoxes(arr(fr.boxes).map((b) => b && b.n).filter(Boolean).join(T.sep)) : ""}`);
     const steps = [...new Set(arr(f.frames).map((fr) => fr && fr.step).filter((n) => n != null))];
     out.push(`- ${T.mdWhere}${T.colon}${[one(f.page), steps.length ? T.steps(steps.join(T.sep)) : "", shots.length ? T.mdShots(shots.join(T.semi)) : ""].filter(Boolean).join(" · ")}`);
@@ -78,6 +78,7 @@ export function renderMarkdown(report, { previous } = {}) {
     const rules = arr(f.rules).filter(Boolean);
     const ruleLine = (r) => { const src = sourcesOf(T, r).join(T.semi); return `${one(r.id)} ${one(r.say)}${src ? `${T.mdDash}${T.mdSource}${T.colon}${src}` : ""}`; };
     if (rules.length) out.push(`- ${T.basis}${T.colon}${rules.map(ruleLine).join(T.mdRuleJoin)}`);
+    if (f.legal_effect) out.push(`- ${T.LEGAL_NOTE[f.legal_effect]}`);
     if (one(f.fingerprint)) out.push(`- ${T.mdFingerprint}${T.colon}\`${one(f.fingerprint)}\``);
     if (str(f.prompt).trim()) out.push(`- ${T.prompt}${T.colon.trim() === "：" ? "：" : ":"}`, "", ...str(f.prompt).trim().split("\n").map((l) => `  ${l}`));
     out.push("");

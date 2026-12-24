@@ -4,7 +4,7 @@
 // places (evidence, strip, step log, lightbox) is stored only once.
 import { CSS } from "./styles.mjs";
 import { CLIENT_JS } from "./client.mjs";
-import { COMPARE, IMAGE_MIME, MILESTONE as MS, PROMISE, SEVERITY as SEV, STATUS as ST } from "./schema.mjs";
+import { COMPARE, IMAGE_MIME, LEGAL_EFFECT, MILESTONE as MS, PROMISE, SEVERITY as SEV, STATUS as ST } from "./schema.mjs";
 import { langOf, textFor } from "./i18n.mjs";
 import { nextChecksOf } from "./next.mjs";
 
@@ -132,7 +132,7 @@ export function model(report, previous) {
   const stepBy = new Map(steps.map((s) => [num(s.n), s]));
   const findings = arr(report.findings)
     .filter((f) => f && typeof f === "object")
-    .map((f, i) => ({ ...f, no: num(f.no, i + 1), severity: SEV[f.severity] ? f.severity : "low" }))
+    .map((f, i) => ({ ...f, no: num(f.no, i + 1), severity: SEV[f.severity] ? f.severity : "low", legal_effect: Object.hasOwn(LEGAL_EFFECT, str(f.legal_effect)) ? str(f.legal_effect) : "" }))
     .sort((x, y) => x.no - y.no);
   const nos = new Set(findings.map((f) => f.no));
   const cmp = report.compare && typeof report.compare === "object" ? report.compare : null;
@@ -193,6 +193,8 @@ export function promisesOf(report) {
 /* ---------------- small pieces ---------------- */
 export const sevTag = (M, s) => `<span class="d12r-sev d12r-sev--${a(s)}" title="${M.T.SEVERITY[s] || ""}">${M.T.SEVERITY[s] || ""}</span>`;
 const stLabel = (M, s) => (s === "new" ? M.T.NEW : M.T.COMPARE[s]);
+/** "Term may be void": shown beside the severity, so the reader doesn't take the finding for a breach of law. */
+const legalTag = (M, f) => (f.legal_effect ? `<span class="d12r-st d12r-st--void">${M.T.LEGAL_EFFECT[f.legal_effect]}</span>` : "");
 const stTag = (M, s) => (ST[s] ? `<span class="d12r-st d12r-st--${s}">${stLabel(M, s)}</span>` : "");
 const ref = (M, n) => (M.nos.has(n) ? `<a class="d12r-ref" href="#f${n}">${pad(n)}</a>` : "");
 const refs = (M, ns) => arr(ns).map((n) => ref(M, num(n))).join("");
@@ -333,7 +335,7 @@ function list(M) {
   return `<section class="d12r-sec" aria-labelledby="s-list">
   <h2 id="s-list" class="d12r-h"><span>3</span>${T.list}<em>${T.listEm(M.findings.length, c("high"), c("medium"), c("low"))}</em></h2>
   ${M.findings.length ? `<div class="d12r-scroll"><table class="table d12r-list"><thead><tr><th>${T.thNo}</th><th>${T.thSev}</th><th>${T.thIssue}</th>${withSt ? `<th>${T.thVsLast}</th>` : ""}<th class="md-hide">${T.thPage}</th></tr></thead>
-    <tbody>${M.findings.map((f) => `<tr><td>${ref(M, f.no)}</td><td>${sevTag(M, f.severity)}</td><td><a class="d12r-list__t" href="#f${f.no}">${t(f.title)}</a></td>${withSt ? `<td class="nowrap">${stTag(M, M.statusOf(f.no))}</td>` : ""}<td class="nowrap small md-hide">${t(f.page)}</td></tr>`).join("")}</tbody></table></div>`
+    <tbody>${M.findings.map((f) => `<tr><td>${ref(M, f.no)}</td><td>${sevTag(M, f.severity)}</td><td><a class="d12r-list__t" href="#f${f.no}">${t(f.title)}</a>${f.legal_effect ? ` ${legalTag(M, f)}` : ""}</td>${withSt ? `<td class="nowrap">${stTag(M, M.statusOf(f.no))}</td>` : ""}<td class="nowrap small md-hide">${t(f.page)}</td></tr>`).join("")}</tbody></table></div>`
     : `<p class="dim">${T.noFindings}</p>`}
 </section>`;
 }
@@ -437,7 +439,7 @@ function issue(M, f, imgs, sets) {
   const sec = (h, v) => (str(v) ? `<section><h4>${h}</h4><p>${t(v)}</p></section>` : "");
   return `<article class="d12r-find" id="f${f.no}" aria-labelledby="f${f.no}-t" data-fp="${a(f.fingerprint)}">
   <header class="d12r-find__head"><span class="d12r-no">${pad(f.no)}</span>
-    <div><div class="d12r-find__meta">${sevTag(M, f.severity)}${stTag(M, M.statusOf(f.no))}${f.page ? `<span>${t(f.page)}</span>` : ""}</div>
+    <div><div class="d12r-find__meta">${sevTag(M, f.severity)}${legalTag(M, f)}${stTag(M, M.statusOf(f.no))}${f.page ? `<span>${t(f.page)}</span>` : ""}</div>
     <h3 id="f${f.no}-t">${t(f.title)}</h3></div></header>
   <div class="d12r-find__body">
     ${evidence(M, f, imgs, sets)}
@@ -447,7 +449,7 @@ function issue(M, f, imgs, sets) {
       ${sec(T.impact, f.impact)}
       ${sec(T.fix, f.fix)}
       ${rules.length ? `<section><h4>${T.basis}</h4><ul class="d12r-basis">${rules.map((r) =>
-        `<li data-rule="${a(r.id)}"><p>${t(r.say)}</p><span class="micro dim">${arr(r.sources).map(cite).filter(Boolean).join(T.semi)}</span></li>`).join("")}</ul></section>` : ""}
+        `<li data-rule="${a(r.id)}"><p>${t(r.say)}</p><span class="micro dim">${arr(r.sources).map(cite).filter(Boolean).join(T.semi)}</span></li>`).join("")}</ul>${f.legal_effect ? `<p style="margin-top:8px"><span class="micro dim">${T.LEGAL_NOTE[f.legal_effect]}</span></p>` : ""}</section>` : ""}
       ${str(f.prompt) ? `<div class="d12r-fix" data-copy-scope>
         <div class="d12r-fix__bar"><b>${T.prompt}</b><span class="micro dim">${T.promptHint}</span>
           <span class="d12r-fix__btns"><button type="button" class="btn btn--ghost btn--sm" data-act="more" aria-expanded="false">${T.more}</button>${btnCopy("copy", T.copy)}</span></div>

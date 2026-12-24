@@ -90,6 +90,7 @@ img, svg { max-width: 100%; }
 .d12r-sev--low { border-color: var(--ink-4); color: var(--ink-3); }
 
 .d12r-st { display: inline-flex; align-items: center; padding: 1px 6px; border: 1px solid var(--ink); font-size: 12px; line-height: 18px; white-space: nowrap; color: var(--ink); }
+.d12r-st--void { border-style: dashed; }
 .d12r-st--new { border-color: var(--bad); color: var(--bad); }
 .d12r-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 22px 0 8px; font: 900 16px/1.3 var(--serif); }
 .d12r-sub em { margin-left: auto; font-family: var(--font-sans); font-size: 12.5px; font-weight: 400; font-style: normal; color: var(--ink-3); }

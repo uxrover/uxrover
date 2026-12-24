@@ -2,6 +2,11 @@
 // report's language: meta.lang ("en" | "zh"), else guessed from what the AI wrote (CJK in the summary or the first
 // finding's title → zh), else en. The report content itself is written by the AI in the user's language.
 
+// Region names; a new region pack adds one entry to each (plus REGION_NAME in en when the name takes "the").
+const REGION_ZH = { us: "美国", eu: "欧盟", uk: "英国", au: "澳大利亚", ca: "加拿大", nz: "新西兰", sg: "新加坡", ch: "瑞士", ae: "阿联酋", hk: "香港", jp: "日本", tw: "台湾", kr: "韩国" };
+const REGION_EN = { us: "US", eu: "EU", uk: "UK", au: "Australia", ca: "Canada", nz: "New Zealand", sg: "Singapore", ch: "Switzerland", ae: "UAE", hk: "Hong Kong", jp: "Japan", tw: "Taiwan", kr: "South Korea" };
+const packs = (names, suffix) => Object.fromEntries(Object.entries(names).map(([code, name]) => [code, name + suffix]));
+
 const CJK = /[㐀-鿿]/;
 
 /** @returns {"en" | "zh"} */
@@ -22,14 +27,16 @@ export function consoleLang(env = process.env) {
 
 const zh = {
   SEVERITY: { high: "高", medium: "中", low: "低" },
+  LEGAL_EFFECT: { void_term: "条款可能无效" },
+  LEGAL_NOTE: { void_term: "“条款可能无效”是说这条条款可能对消费者没有约束力，不等于写了它就违法。不构成法律意见。" },
   MILESTONE: { reached: "到达", stopped: "停下", missed: "没走到" },
   COMPARE: { still: "仍存在", gone: "没再出现", unknown: "无法确认", back: "又出现了" },
   NEW: "新出现",
   DEVICE: { desktop: "桌面网页", mobile_web: "手机网页", app: "手机 App" },
-  REGION: { us: "美国", eu: "欧盟", uk: "英国", au: "澳大利亚", ca: "加拿大", nz: "新西兰", sg: "新加坡", ch: "瑞士", ae: "阿联酋", hk: "香港", jp: "日本" },
+  REGION: REGION_ZH,
   PROMISE: { kept: "算数", broken: "对不上", unclear: "没法确认" },
-  REGION_PACK: { us: "美国规则包", eu: "欧盟规则包", uk: "英国规则包", au: "澳大利亚规则包", ca: "加拿大规则包", nz: "新西兰规则包", sg: "新加坡规则包", ch: "瑞士规则包", ae: "阿联酋规则包", hk: "香港规则包", jp: "日本规则包" },
-  REGION_NAME: { us: "美国", eu: "欧盟", uk: "英国", au: "澳大利亚", ca: "加拿大", nz: "新西兰", sg: "新加坡", ch: "瑞士", ae: "阿联酋", hk: "香港", jp: "日本" },
+  REGION_PACK: packs(REGION_ZH, "规则包"),
+  REGION_NAME: REGION_ZH,
   FLOW: { purchase: "购买", signup: "注册", login: "登录", search: "搜索", onboarding: "新手引导", subscription: "订阅和取消", booking: "预订", support: "客服", ai_chat: "AI 对话", content: "内容浏览", account: "账户设置" },
   htmlLang: "zh-CN",
   sep: "、", colon: "：", semi: "；", lp: "（", rp: "）",
@@ -163,14 +170,16 @@ const zh = {
 
 const en = {
   SEVERITY: { high: "High", medium: "Medium", low: "Low" },
+  LEGAL_EFFECT: { void_term: "Term may be void" },
+  LEGAL_NOTE: { void_term: "“Term may be void” means the term may not bind consumers. It doesn't by itself mean that having the term breaks the law. Not legal advice." },
   MILESTONE: { reached: "Reached", stopped: "Stopped", missed: "Not reached" },
   COMPARE: { still: "Still there", gone: "Gone", unknown: "Can't confirm", back: "Back again" },
   NEW: "New",
   DEVICE: { desktop: "Desktop web", mobile_web: "Mobile web", app: "Phone app" },
-  REGION: { us: "US", eu: "EU", uk: "UK", au: "Australia", ca: "Canada", nz: "New Zealand", sg: "Singapore", ch: "Switzerland", ae: "UAE", hk: "Hong Kong", jp: "Japan" },
+  REGION: REGION_EN,
   PROMISE: { kept: "Kept", broken: "Broken", unclear: "Can't confirm" },
-  REGION_PACK: { us: "US rule pack", eu: "EU rule pack", uk: "UK rule pack", au: "Australia rule pack", ca: "Canada rule pack", nz: "New Zealand rule pack", sg: "Singapore rule pack", ch: "Switzerland rule pack", ae: "UAE rule pack", hk: "Hong Kong rule pack", jp: "Japan rule pack" },
-  REGION_NAME: { us: "the US", eu: "the EU", uk: "the UK", au: "Australia", ca: "Canada", nz: "New Zealand", sg: "Singapore", ch: "Switzerland", ae: "the UAE", hk: "Hong Kong", jp: "Japan" },
+  REGION_PACK: packs(REGION_EN, " rule pack"),
+  REGION_NAME: { ...REGION_EN, us: "the US", eu: "the EU", uk: "the UK", ae: "the UAE" },
   FLOW: { purchase: "purchase", signup: "sign-up", login: "login", search: "search", onboarding: "onboarding", subscription: "subscription and cancellation", booking: "booking", support: "support", ai_chat: "AI chat", content: "content", account: "account settings" },
   htmlLang: "en",
   sep: ", ", colon: ": ", semi: "; ", lp: " (", rp: ")",
@@ -307,6 +316,7 @@ export const CHECK = {
     stateShould: (list) => `state 应为 ${list}`,
     finding: (n) => `问题 ${n}`,
     sevShould: (list) => `严重度应为 ${list}`,
+    legalEffect: (list) => `legal_effect 只能是 ${list}，其他情况不要写这个字段；报告里没显示它`,
     field: { title: "标题", what: "发生了什么", impact: "影响", prompt: "修复指令" },
     missingField: (f) => `缺“${f}”`,
     noRule: "没有对应的规则（每个问题必须对应一条拿到的规则）",
@@ -352,6 +362,7 @@ export const CHECK = {
     stateShould: (list) => `state should be ${list}`,
     finding: (n) => `issue ${n}`,
     sevShould: (list) => `severity should be ${list}`,
+    legalEffect: (list) => `legal_effect can only be ${list}; leave the field out otherwise. It isn't shown in the report`,
     field: { title: "title", what: "what", impact: "impact", prompt: "prompt (the fix prompt)" },
     missingField: (f) => `missing "${f}"`,
     noRule: "no rule (every issue must cite a rule you got from rules_for)",

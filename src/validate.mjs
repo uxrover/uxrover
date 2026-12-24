@@ -3,7 +3,7 @@
 // Messages are in the report's language (the AI reads them and fixes the record).
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { COMPARE, MILESTONE, PROMISE, RULE_ID, SEVERITY } from "./schema.mjs";
+import { COMPARE, LEGAL_EFFECT, MILESTONE, PROMISE, RULE_ID, SEVERITY } from "./schema.mjs";
 import { CHECK, langOf } from "./i18n.mjs";
 import { nextChecksOf } from "./next.mjs";
 
@@ -28,6 +28,8 @@ export function validateReport(report, root = process.cwd()) {
   (report.findings || []).forEach((f, i) => {
     const at = C.finding(f.no ?? i + 1);
     if (!SEV.includes(f.severity)) err(at, C.sevShould(SEV.join(" / ")));
+    // optional label: an unknown value is left out of the report, never blocks it
+    if (f.legal_effect && !Object.hasOwn(LEGAL_EFFECT, f.legal_effect)) warn(at, C.legalEffect(Object.keys(LEGAL_EFFECT).join(" / ")));
     for (const k of ["title", "what", "impact", "prompt"]) if (!f[k] || String(f[k]).trim().length < 4) err(at, C.missingField(C.field[k]));
     if (!Array.isArray(f.rules) || !f.rules.length) err(at, C.noRule);
     else for (const r of f.rules) {
