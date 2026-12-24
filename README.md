@@ -2,7 +2,7 @@
 
 Your AI walks your site or app like a new customer and tells you what a real customer would trip over.
 
-UXRover gives your own AI coding agent (Claude Code, Cursor, Codex) a method and a rule set: it walks a real flow (sign-up, checkout, booking, cancel…) step by step, takes screenshots, checks each page against **806 cited UX rules**, plus **US (145)**, **EU (147, 13 countries plus Norway)**, **UK (92)**, **Australia (90)**, **Canada (94)**, **New Zealand (75)**, **Singapore (71)**, **Switzerland (74)**, **the UAE (68)**, **Hong Kong (73)**, **Japan (85)**, **Taiwan (87)** and **South Korea (90)** consumer-law rules when you ask for them, and writes a local report with annotated screenshots and fix prompts.
+UXRover gives your own AI coding agent (Claude Code, Cursor, Codex) a method and a rule set: it walks a real flow (sign-up, checkout, booking, cancel…) step by step, takes screenshots, checks each page against **806 cited UX rules**, plus **US (145)**, **EU (147, 13 countries plus Norway)**, **UK (92)**, **Australia (90)**, **Canada (94)**, **New Zealand (75)**, **Singapore (71)**, **Switzerland (74)**, **the UAE (68)**, **Hong Kong (73)**, **Japan (85)**, **Taiwan (87)**, **South Korea (90)**, **Israel (89)** and **Saudi Arabia (87)** consumer-law rules when you ask for them, and writes a local report with annotated screenshots and fix prompts.
 
 - Website and docs: https://uxrover.com
 - Sample report: https://uxrover.com/sample/harbor-en.html
@@ -25,7 +25,7 @@ Your URL, page content and screenshots are **never sent to UXRover**. Your AI dr
 
 ## Get started
 
-1. Get a free API key at [uxrover.com](https://uxrover.com). The free plan has 10 checks a month and needs no card. Pro adds all rules and the US, EU, UK, Australia, Canada, New Zealand, Singapore, Switzerland, the UAE, Hong Kong, Japan, Taiwan and South Korea packs. A new account's first 2 checks use every rule and region pack. To try it first, leave the key out: 2 checks a month with the core rules.
+1. Get a free API key at [uxrover.com](https://uxrover.com). The free plan has 10 checks a month and needs no card. Pro adds all rules and the US, EU, UK, Australia, Canada, New Zealand, Singapore, Switzerland, the UAE, Hong Kong, Japan, Taiwan, South Korea, Israel and Saudi Arabia packs. A new account's first 2 checks use every rule and region pack. To try it first, leave the key out: 2 checks a month with the core rules.
 2. Connect UXRover to your AI:
 
 **Claude Code (plugin)**
