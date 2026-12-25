@@ -3,8 +3,8 @@
 // finding's title → zh), else en. The report content itself is written by the AI in the user's language.
 
 // Region names; a new region pack adds one entry to each (plus REGION_NAME in en when the name takes "the").
-const REGION_ZH = { us: "美国", eu: "欧盟", uk: "英国", au: "澳大利亚", ca: "加拿大", nz: "新西兰", sg: "新加坡", ch: "瑞士", ae: "阿联酋", hk: "香港", jp: "日本", tw: "台湾", kr: "韩国", il: "以色列", sa: "沙特" };
-const REGION_EN = { us: "US", eu: "EU", uk: "UK", au: "Australia", ca: "Canada", nz: "New Zealand", sg: "Singapore", ch: "Switzerland", ae: "UAE", hk: "Hong Kong", jp: "Japan", tw: "Taiwan", kr: "South Korea", il: "Israel", sa: "Saudi Arabia" };
+const REGION_ZH = { us: "美国", eu: "欧盟", uk: "英国", au: "澳大利亚", ca: "加拿大", nz: "新西兰", sg: "新加坡", ch: "瑞士", ae: "阿联酋", hk: "香港", jp: "日本", tw: "台湾", kr: "韩国", il: "以色列", sa: "沙特", qa: "卡塔尔" };
+const REGION_EN = { us: "US", eu: "EU", uk: "UK", au: "Australia", ca: "Canada", nz: "New Zealand", sg: "Singapore", ch: "Switzerland", ae: "UAE", hk: "Hong Kong", jp: "Japan", tw: "Taiwan", kr: "South Korea", il: "Israel", sa: "Saudi Arabia", qa: "Qatar" };
 const packs = (names, suffix) => Object.fromEntries(Object.entries(names).map(([code, name]) => [code, name + suffix]));
 
 const CJK = /[㐀-鿿]/;
