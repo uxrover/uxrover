@@ -1,6 +1,6 @@
 {
   "name": "uxrover",
-  "version": "0.2.20",
+  "version": "0.2.21",
   "description": "Your AI walks your site or app like a new customer, checking cited UX rules and the consumer-law rules of 17 regions (US, EU, UK, Australia, Japan and more), then writes a local report with screenshots and fixes.",
   "author": {
     "name": "UXRover",
