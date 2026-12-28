@@ -134,14 +134,14 @@ function client() {
     lb.hidden = false;
     doc.body.style.overflow = "hidden";
     centerLb();
-    lb.focus();
+    lb.focus({ preventScroll: true });
     if (!lbHistory) { try { history.pushState({ rLb: 1 }, ""); lbHistory = true; } catch (e) { /* file:// in some browsers */ } }
   }
   function closeLb(fromBack) {
     if (!lb || lb.hidden) return;
     lb.hidden = true;
     doc.body.style.overflow = "";
-    if (lbState.back && lbState.back.focus) lbState.back.focus();
+    if (lbState.back && lbState.back.focus) lbState.back.focus({ preventScroll: true });
     // closed by the button, Esc or a tap: drop the history entry openLb added, so Back then leaves as usual
     if (lbHistory) { lbHistory = false; if (!fromBack) history.back(); }
   }
@@ -204,7 +204,7 @@ function client() {
     }
   }
   fitPrompts();
-  window.addEventListener("resize", fitPrompts);
+  window.addEventListener("resize", function () { fitPrompts(); if (lb && !lb.hidden) { renderLb(); centerLb(); } });
 }
 
 export const CLIENT_JS = `(${client.toString()})();`;

@@ -1,5 +1,7 @@
 # UXRover
 
+[![UXRover: your AI finds what's broken on your site](https://uxrover.com/og.png)](https://uxrover.com)
+
 Your AI walks your site or app like a new customer and tells you what a real customer would trip over.
 
 UXRover gives your own AI coding agent (Claude Code, Cursor, Codex) a method and a rule set: it walks a real flow (sign-up, checkout, booking, cancel…) step by step, takes screenshots, checks each page against **806 cited UX rules**, plus **US (145)**, **EU (175, 17 countries plus Norway)**, **UK (92)**, **Australia (90)**, **Canada (94)**, **New Zealand (75)**, **Singapore (71)**, **Switzerland (74)**, **the UAE (68)**, **Hong Kong (73)**, **Japan (85)**, **Taiwan (87)**, **South Korea (90)**, **Israel (89)**, **Saudi Arabia (87)**, **Qatar (72)**, **Kuwait (68)** and **Brazil (90)** consumer-law rules when you ask for them, and writes a local report with annotated screenshots and fix prompts.

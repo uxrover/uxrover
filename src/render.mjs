@@ -1,8 +1,8 @@
-// Render a uxproof-report.v1 walkthrough record into ONE self-contained HTML file (the demo-12 report look).
+// Render a uxproof-report.v1 walkthrough record into ONE self-contained HTML file (the look of uxrover.com).
 // Pure: no file or network access here. Screenshots come through the injected readImage(path) -> {mime, base64} | null,
 // are embedded once as data: URIs inside an SVG <defs> block and referenced with <use>, so a frame shown in several
 // places (evidence, strip, step log, lightbox) is stored only once.
-import { CSS } from "./styles.mjs";
+import { CSS, POINTER } from "./styles.mjs";
 import { CLIENT_JS } from "./client.mjs";
 import { COMPARE, IMAGE_MIME, LEGAL_EFFECT, MILESTONE as MS, PROMISE, SEVERITY as SEV, STATUS as ST } from "./schema.mjs";
 import { langOf, textFor } from "./i18n.mjs";
@@ -41,7 +41,7 @@ const ICONS = {
   chevR: '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
 };
 const icon = (n, size = 13) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">${ICONS[n]}</svg>`;
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
 /* ---------------- images ---------------- */
 function dims(buf) {
@@ -211,6 +211,9 @@ function linked(M, s) {
 const btnCopy = (act, label, primary) =>
   `<button type="button" class="btn ${primary ? "btn--primary" : "btn--outline"} btn--sm" data-act="${act}" aria-live="polite">${icon("copy")} <span data-label>${label}</span></button>`;
 
+/** The site as a heading: a long address may break before a dot, not inside a word. */
+export const siteName = (s) => t(s).replace(/\./g, "<wbr>.");
+
 /* ---------------- sections ---------------- */
 function cover(M) {
   const m = M.meta, T = M.T;
@@ -218,7 +221,7 @@ function cover(M) {
   return `<header class="d12r-cover">
   <div class="d12r-kicker"><span>${T.kicker}</span><span>${t(m.date)}</span></div>
   <div class="d12r-cover__row">
-    <div><h1>${t(m.site)} ${t(m.flow_title || m.flow)}</h1><p class="d12r-cover__sub">${sub}</p></div>
+    <div><h1>${siteName(m.site)} ${t(m.flow_title || m.flow)}</h1><p class="d12r-cover__sub">${sub}</p></div>
     <div class="d12r-actions">
       <button type="button" class="btn btn--outline btn--sm" data-act="print">${icon("download")} ${T.pdf}</button>
       ${M.findings.length ? btnCopy("copy-all", T.copyAll, true) : ""}
@@ -274,19 +277,19 @@ function summary(M) {
   }
   const sev = ["high", "medium", "low"].map((s) => [s, M.count(s)]);
   return `<section class="d12r-sec d12r-sum" aria-labelledby="s-sum">
-  <h2 id="s-sum" class="d12r-h"><span>1</span>${T.sum}</h2>
+  <h2 id="s-sum" class="d12r-h">${T.sum}</h2>
   <div class="d12r-sum__grid">
     <div>
       <p class="d12r-lede">${linked(M, S.lede)}</p>
       ${points ? `<ul class="d12r-points">${points}</ul>` : ""}
     </div>
-    <aside class="d12r-score" aria-label="${T.score}">
+    <div class="d12r-stack">${POINTER}<aside class="d12r-score" aria-label="${T.score}">
       <div class="d12r-score__n"><b>${M.score}</b><span>/100</span></div>
       ${prev || `<p class="small dim">${T.scoreOnly}</p>`}
       <dl class="d12r-tally">${sev.map(([s, n]) => `<div><dt>${sevTag(M, s)}</dt><dd><span class="d12r-bar"><i class="d12r-bar--${s}" style="width:${Math.round((n / total) * 100)}%"></i></span><b>${n}</b></dd></div>`).join("")}${
         M.milestones.length ? `<div><dt class="micro">${T.milestones}</dt><dd><span class="d12r-bar"><i class="d12r-bar--ok" style="width:${Math.round((reached / M.milestones.length) * 100)}%"></i></span><b>${reached}/${M.milestones.length}</b></dd></div>` : ""}</dl>
       <p class="micro dim">${T.formula}</p>
-    </aside>
+    </aside></div>
   </div>
   ${compareBlock(M)}
 </section>`;
@@ -323,7 +326,7 @@ function scope(M) {
     ${M.notChecked.length ? `<ul class="d12r-lock__notes">${M.notChecked.map((x) => `<li>${t(x)}</li>`).join("")}</ul>` : ""}</div>`
     : "";
   return `<section class="d12r-sec" aria-labelledby="s-scope">
-  <h2 id="s-scope" class="d12r-h"><span>2</span>${T.scope}</h2>
+  <h2 id="s-scope" class="d12r-h">${T.scope}</h2>
   <dl class="d12r-scope">${cells}</dl>
   ${lock}
 </section>`;
@@ -333,7 +336,7 @@ function list(M) {
   const c = M.count, T = M.T;
   const withSt = !!M.cmp;
   return `<section class="d12r-sec" aria-labelledby="s-list">
-  <h2 id="s-list" class="d12r-h"><span>3</span>${T.list}<em>${T.listEm(M.findings.length, c("high"), c("medium"), c("low"))}</em></h2>
+  <h2 id="s-list" class="d12r-h">${T.list}<em>${T.listEm(M.findings.length, c("high"), c("medium"), c("low"))}</em></h2>
   ${M.findings.length ? `<div class="d12r-scroll"><table class="table d12r-list"><thead><tr><th>${T.thNo}</th><th>${T.thSev}</th><th>${T.thIssue}</th>${withSt ? `<th>${T.thVsLast}</th>` : ""}<th class="md-hide">${T.thPage}</th></tr></thead>
     <tbody>${M.findings.map((f) => `<tr><td>${ref(M, f.no)}</td><td>${sevTag(M, f.severity)}</td><td><a class="d12r-list__t" href="#f${f.no}">${t(f.title)}</a>${f.legal_effect ? ` ${legalTag(M, f)}` : ""}</td>${withSt ? `<td class="nowrap">${stTag(M, M.statusOf(f.no))}</td>` : ""}<td class="nowrap small md-hide">${t(f.page)}</td></tr>`).join("")}</tbody></table></div>`
     : `<p class="dim">${T.noFindings}</p>`}
@@ -346,7 +349,7 @@ function flow(M) {
   const reached = M.reached;
   const n = M.milestones.length;
   return `<section class="d12r-sec" aria-labelledby="s-flow">
-  <h2 id="s-flow" class="d12r-h"><span>4</span>${T.flow}<em>${T.flowEm(n, reached)}</em></h2>
+  <h2 id="s-flow" class="d12r-h">${T.flow}<em>${T.flowEm(n, reached)}</em></h2>
   <ol class="d12r-flow" style="--n:${Math.min(n, 5)}">${M.milestones.map((m, i) => {
     const no = num(m.n, i + 1);
     const iss = M.findings.filter((f) => num(f.milestone) === no).map((f) => f.no);
@@ -462,8 +465,8 @@ function issue(M, f, imgs, sets) {
 
 function details(M, imgs, sets) {
   if (!M.findings.length) return "";
-  return `<section class="d12r-sec" aria-labelledby="s-detail">
-  <h2 id="s-detail" class="d12r-h"><span>5</span>${M.T.details}</h2>
+  return `<section class="d12r-sec d12r-details" aria-labelledby="s-detail">
+  <h2 id="s-detail" class="d12r-h">${M.T.details}</h2>
   ${M.findings.map((f) => issue(M, f, imgs, sets)).join("\n")}
 </section>`;
 }
@@ -472,7 +475,7 @@ function nextChecks(M) {
   const T = M.T, items = M.next;
   if (!items.length) return "";
   return `<section class="d12r-sec" aria-labelledby="s-next">
-  <h2 id="s-next" class="d12r-h"><span>6</span>${T.nextH}<em>${T.nextEm(items.length)}</em></h2>
+  <h2 id="s-next" class="d12r-h">${T.nextH}<em>${T.nextEm(items.length)}</em></h2>
   <p class="small dim d12r-next__lede">${T.nextLede}</p>
   <ul class="d12r-next">${items.map((x) => `<li data-flow="${a(x.flow)}">
     <div class="d12r-next__h"><b>${t(x.label)}</b>${x.step != null ? `<span class="micro dim">${T.seenAt(x.step)}</span>` : ""}</div>
@@ -497,7 +500,7 @@ function stepLog(M, imgs, sets) {
   }).join("");
   if (shots.length) sets.steps = shots;
   return `<section class="d12r-sec" aria-labelledby="s-a">
-  <h2 id="s-a" class="d12r-h"><span>A</span>${T.log}<em>${T.logEm(M.steps.length)}</em></h2>
+  <h2 id="s-a" class="d12r-h">${T.log}<em>${T.logEm(M.steps.length)}</em></h2>
   ${M.steps.length ? `<div class="d12r-scroll"><table class="table d12r-log" id="r-log"><thead><tr><th class="num">${T.thStep}</th><th>${T.thPage}</th><th>${T.thAction}</th><th>${T.thLinked}</th><th><span class="sr-only">${T.shot}</span></th></tr></thead>
     <tbody>${rows}</tbody></table></div>
   ${M.steps.length > 12 ? `<button type="button" class="btn btn--outline btn--sm d12r-more" data-act="log-more" aria-controls="r-log">${T.showAll(M.steps.length)}</button>` : ""}`
@@ -516,7 +519,7 @@ function sources(M) {
   }));
   const rows = [...by.values()].sort((x, y) => x.id.localeCompare(y.id));
   return `<section class="d12r-sec" aria-labelledby="s-b">
-  <h2 id="s-b" class="d12r-h"><span>B</span>${T.sources}<em>${T.srcEm(rows.length)}</em></h2>
+  <h2 id="s-b" class="d12r-h">${T.sources}<em>${T.srcEm(rows.length)}</em></h2>
   ${rows.length ? `<div class="d12r-scroll"><table class="table d12r-src"><thead><tr><th>${T.thReq}</th><th>${T.thSrc}</th><th>${T.thUsed}</th></tr></thead>
     <tbody>${rows.map((r) => `<tr data-rule="${a(r.id)}"><td><p class="small">${t(r.say)}</p></td>
       <td class="micro">${r.sources.map(cite).filter(Boolean).map((c) => `<div>${c}</div>`).join("")}</td>
@@ -551,7 +554,7 @@ export function renderReport(report, { readImage, previous } = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <meta name="referrer" content="no-referrer">
 <meta name="generator" content="uxrover report">
 <title>${escRaw(title)}</title>

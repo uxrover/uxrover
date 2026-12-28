@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { CSS } from "./styles.mjs";
 import { CHECK, langOf, textFor } from "./i18n.mjs";
-import { arr, escText as t, escAttr as a, model, pad, sevTag, str } from "./render.mjs";
+import { arr, escText as t, escAttr as a, model, pad, sevTag, siteName, str } from "./render.mjs";
 import { cell, one } from "./markdown.mjs";
 import { flowLabel, flowPrompt } from "./next.mjs";
 
@@ -95,13 +95,13 @@ export function renderSite(S) {
     <td class="small">${r.vs ? t(T.vsLast(r.vs.gone, r.vs.still, r.vs.fresh)) : "—"}</td>
     <td class="nowrap">${r.copy ? `<a href="${a(r.copy)}">${T.openReport}</a>` : r.M ? `<span class="micro dim">${T.noReport}</span>` : ""}</td></tr>`).join("");
   const dups = S.dups.length ? `<section class="d12r-sec" aria-labelledby="s-dup">
-  <h2 id="s-dup" class="d12r-h"><span>2</span>${T.siteDup}<em>${T.siteDupEm(S.dups.length)}</em></h2>
+  <h2 id="s-dup" class="d12r-h">${T.siteDup}<em>${T.siteDupEm(S.dups.length)}</em></h2>
   <p class="small dim">${T.siteDupLede}</p>
   <ul class="d12r-next">${S.dups.map((g) => `<li data-rule="${a(g.rule)}"><div class="d12r-next__h"><b>${t(g.say || g.rule)}</b>${g.page ? `<span class="micro dim mono">${t(g.page)}</span>` : ""}</div>
     <p>${g.items.map((x) => t(T.siteDupItem(x.flow, pad(x.no), x.title))).join("<br>")}</p></li>`).join("")}</ul>
 </section>` : "";
   const todo = S.todo.length ? `<section class="d12r-sec" aria-labelledby="s-todo">
-  <h2 id="s-todo" class="d12r-h"><span>${S.dups.length ? 3 : 2}</span>${T.siteTodo}</h2>
+  <h2 id="s-todo" class="d12r-h">${T.siteTodo}</h2>
   <p class="small dim">${T.siteTodoLede}</p>
   <ul class="d12r-next">${S.todo.map((r) => `<li><div class="d12r-next__h"><b>${t(r.name)}</b></div>${r.why ? `<p>${t(r.why)}</p>` : ""}<div class="d12r-next__cmd"><code class="d12r-next__p">${t(r.prompt)}</code></div></li>`).join("")}</ul>
 </section>` : "";
@@ -110,7 +110,7 @@ export function renderSite(S) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'">
 <meta name="referrer" content="no-referrer">
 <meta name="generator" content="uxrover site">
 <title>${t(T.siteTitle(str(p.site), S.date))}</title>
@@ -120,10 +120,10 @@ export function renderSite(S) {
 <div class="d12r">
 <header class="d12r-cover">
   <div class="d12r-kicker"><span>${T.siteKicker}</span><span>${t(S.date)}</span></div>
-  <div class="d12r-cover__row"><div><h1>${t(p.site)}</h1><p class="d12r-cover__sub">${t(S.sub)}</p></div></div>
+  <div class="d12r-cover__row"><div><h1>${siteName(p.site)}</h1><p class="d12r-cover__sub">${t(S.sub)}</p></div></div>
 </header>
-<section class="d12r-sec" aria-labelledby="s-flows">
-  <h2 id="s-flows" class="d12r-h"><span>1</span>${T.siteFlows}<em>${T.siteFlowsEm(S.high, S.medium, S.low)}</em></h2>
+<section class="d12r-sec d12r-wide" aria-labelledby="s-flows">
+  <h2 id="s-flows" class="d12r-h">${T.siteFlows}<em>${T.siteFlowsEm(S.high, S.medium, S.low)}</em></h2>
   ${S.vs ? `<p class="small">${t(T.siteTotalsVs(S.vs.gone, S.vs.still, S.vs.fresh))}</p>` : ""}
   <div class="d12r-scroll"><table class="table d12r-list"><thead><tr><th>${T.siteThFlow}</th><th>${T.siteThState}</th><th>${T.siteThIssues}</th><th class="num">${T.siteThScore}</th><th>${T.siteThMs}</th><th>${T.siteThVs}</th><th>${T.siteThReport}</th></tr></thead>
   <tbody>${rows}</tbody></table></div>
