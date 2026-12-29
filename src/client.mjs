@@ -197,14 +197,16 @@ function client() {
 
   /* hide 看全文 where the prompt already fits in three lines */
   function fitPrompts() {
-    var ps = doc.querySelectorAll(".d12r-prompt.d12r-clamp");
-    for (var i = 0; i < ps.length; i++) {
-      var more = ps[i].closest(".d12r-fix").querySelector("[data-act=more]");
-      if (more) more.hidden = ps[i].scrollHeight <= ps[i].clientHeight + 2;
-    }
+    var ps = [].slice.call(doc.querySelectorAll(".d12r-prompt.d12r-clamp"));
+    // measure them all, then change them all: one layout instead of one per prompt
+    var fits = ps.map(function (p) { return p.scrollHeight <= p.clientHeight + 2; });
+    ps.forEach(function (p, i) { p.closest(".d12r-fix").querySelector("[data-act=more]").hidden = fits[i]; });
   }
   fitPrompts();
-  window.addEventListener("resize", function () { fitPrompts(); if (lb && !lb.hidden) { renderLb(); centerLb(); } });
+  var resizing = 0;
+  window.addEventListener("resize", function () {
+    if (!resizing) resizing = requestAnimationFrame(function () { resizing = 0; fitPrompts(); if (lb && !lb.hidden) { renderLb(); centerLb(); } });
+  });
 }
 
 export const CLIENT_JS = `(${client.toString()})();`;

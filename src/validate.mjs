@@ -4,7 +4,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { COMPARE, LEGAL_EFFECT, MILESTONE, PROMISE, RULE_ID, SEVERITY } from "./schema.mjs";
-import { CHECK, langOf } from "./i18n.mjs";
+import { checkFor, langOf } from "./i18n.mjs";
 import { nextChecksOf } from "./next.mjs";
 
 const SEV = Object.keys(SEVERITY), MS = Object.keys(MILESTONE), ST = Object.keys(COMPARE), PR = Object.keys(PROMISE);
@@ -14,7 +14,7 @@ export function validateReport(report, root = process.cwd()) {
   const err = (where, msg) => errors.push(`${where}: ${msg}`);
   const warn = (where, msg) => warnings.push(`${where}: ${msg}`);
   if (!report || typeof report !== "object") return { errors: [CHECK.en.notObject], warnings };
-  const C = CHECK[langOf(report)];
+  const C = checkFor(langOf(report));
   if (report.schema !== "uxproof-report.v1") err("schema", C.schema);
   const m = report.meta || {};
   for (const k of ["site", "flow", "device", "date"]) if (!m[k]) err("meta", C.missing(k));

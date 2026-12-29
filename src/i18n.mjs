@@ -1,28 +1,46 @@
 // Reader-visible text of the report (HTML, Markdown, the inline script) and of the validator and command line, in the
-// report's language: meta.lang ("en" | "zh"), else guessed from what the AI wrote (CJK in the summary or the first
-// finding's title → zh), else en. The report content itself is written by the AI in the user's language.
+// report's language: meta.lang, else guessed from what the AI wrote, else en. The report content itself is written by the
+// AI in the user's language. Chinese and English are here; each other language is a file in lang/ with the same keys as
+// `en` (text) and `CLI.en` (cli). The validator's messages are for the AI, so there English stands in for the others.
+import * as de from "./lang/de.mjs";
+import * as es from "./lang/es.mjs";
+import * as fr from "./lang/fr.mjs";
+import * as ptBr from "./lang/pt-br.mjs";
+import * as ja from "./lang/ja.mjs";
+import * as ko from "./lang/ko.mjs";
+import * as zhHant from "./lang/zh-hant.mjs";
 
-// Region names; a new region pack adds one entry to each (plus REGION_NAME in en when the name takes "the").
+const FILES = { de, es, fr, "pt-br": ptBr, ja, ko, "zh-hant": zhHant };
+/** <html lang>, and the language the region names come in. */
+const TAGS = { de: "de", es: "es", fr: "fr", "pt-br": "pt-BR", ja: "ja", ko: "ko", "zh-hant": "zh-Hant" };
+
+// Region names; a new region pack adds one entry to each (plus REGION_NAME in en when the name takes "the"). The other
+// languages get theirs from Intl; a file in lang/ can set its own (region).
 const REGION_ZH = { us: "美国", eu: "欧盟", uk: "英国", au: "澳大利亚", ca: "加拿大", nz: "新西兰", sg: "新加坡", ch: "瑞士", ae: "阿联酋", hk: "香港", jp: "日本", tw: "台湾", kr: "韩国", il: "以色列", sa: "沙特", qa: "卡塔尔", kw: "科威特", br: "巴西" };
 const REGION_EN = { us: "US", eu: "EU", uk: "UK", au: "Australia", ca: "Canada", nz: "New Zealand", sg: "Singapore", ch: "Switzerland", ae: "UAE", hk: "Hong Kong", jp: "Japan", tw: "Taiwan", kr: "South Korea", il: "Israel", sa: "Saudi Arabia", qa: "Qatar", kw: "Kuwait", br: "Brazil" };
 const packs = (names, suffix) => Object.fromEntries(Object.entries(names).map(([code, name]) => [code, name + suffix]));
 
 const CJK = /[㐀-鿿]/;
 
-/** @returns {"en" | "zh"} */
+/** A language tag ("ja-JP", "zh_TW", "pt") → one of ours, or "" when we don't have it. */
+function known(tag) {
+  const l = String(tag || "").toLowerCase().replace(/_/g, "-").split(".")[0];
+  if (/^zh\b/.test(l)) return /hant|-(tw|hk|mo)\b/.test(l) ? "zh-hant" : "zh";
+  const base = l.split("-")[0];
+  return base === "pt" ? "pt-br" : base === "en" || Object.hasOwn(FILES, base) ? base : "";
+}
+
+/** @returns {"en" | "zh" | "de" | "es" | "fr" | "pt-br" | "ja" | "ko" | "zh-hant"} */
 export function langOf(report) {
-  const l = String(report?.meta?.lang || "").toLowerCase();
-  if (l === "en" || l === "zh") return l;
-  if (l.startsWith("zh")) return "zh";
-  if (l) return "en";
+  if (report?.meta?.lang) return known(report.meta.lang) || "en";
   const sample = [report?.summary?.lede, report?.findings?.[0]?.title, report?.meta?.flow_title].map((s) => (typeof s === "string" ? s : "")).join(" ");
-  return CJK.test(sample) ? "zh" : "en";
+  return /[\u3040-\u30ff]/.test(sample) ? "ja" : /[\uac00-\ud7af]/.test(sample) ? "ko" : CJK.test(sample) ? "zh" : "en";
 }
 
 /** The command line's language before any report is read: the system locale. */
 export function consoleLang(env = process.env) {
   const loc = env.LC_ALL || env.LC_MESSAGES || env.LANG || env.LANGUAGE || (() => { try { return Intl.DateTimeFormat().resolvedOptions().locale; } catch { return ""; } })();
-  return /^zh/i.test(loc || "") ? "zh" : "en";
+  return known(loc) || "en";
 }
 
 const zh = {
@@ -39,6 +57,7 @@ const zh = {
   REGION_NAME: REGION_ZH,
   FLOW: { purchase: "购买", signup: "注册", login: "登录", search: "搜索", onboarding: "新手引导", subscription: "订阅和取消", booking: "预订", support: "客服", ai_chat: "AI 对话", content: "内容浏览", account: "账户设置" },
   htmlLang: "zh-CN",
+  issueWord: "问题",
   sep: "、", colon: "：", semi: "；", lp: "（", rp: "）",
   // cover
   kicker: "UXRover 走查报告",
@@ -182,6 +201,7 @@ const en = {
   REGION_NAME: { ...REGION_EN, us: "the US", eu: "the EU", uk: "the UK", ae: "the UAE" },
   FLOW: { purchase: "purchase", signup: "sign-up", login: "login", search: "search", onboarding: "onboarding", subscription: "subscription and cancellation", booking: "booking", support: "support", ai_chat: "AI chat", content: "content", account: "account settings" },
   htmlLang: "en",
+  issueWord: "issues?",
   sep: ", ", colon: ": ", semi: "; ", lp: " (", rp: ")",
   kicker: "UXRover walkthrough report",
   visitor: (r) => `${r} visitor`,
@@ -297,12 +317,20 @@ const en = {
   siteFootHtml: "Generated locally · each flow's full report is in .uxrover/shots/; use Open in the table",
 };
 
-export const TEXT = { zh, en };
+/** A language from lang/: its own words, region names from Intl, English where a key is missing. */
+function fromFile(code) {
+  const { text } = FILES[code];
+  const names = new Intl.DisplayNames([TAGS[code]], { type: "region", style: "short", fallback: "code" });
+  const REGION = Object.fromEntries(Object.keys(REGION_EN).map((c) => [c, text.region?.[c] ?? names.of(c === "uk" ? "GB" : c.toUpperCase())]));
+  return { ...en, ...text, htmlLang: TAGS[code], REGION, REGION_NAME: REGION,
+    REGION_PACK: Object.fromEntries(Object.entries(REGION).map(([c, name]) => [c, text.regionPack(name)])) };
+}
+export const TEXT = { zh, en, ...Object.fromEntries(Object.keys(FILES).map((code) => [code, fromFile(code)])) };
 /** The report's text set. */
-export const textFor = (lang) => TEXT[lang === "zh" ? "zh" : "en"];
+export const textFor = (lang) => TEXT[lang] ?? en;
 
 /** Validator messages, by language. */
-export const CHECK = {
+const CHECK = {
   zh: {
     notObject: "文件不是 JSON 对象",
     schema: "应为 uxproof-report.v1",
@@ -397,8 +425,11 @@ export const CHECK = {
   },
 };
 
+/** The validator's messages: Chinese for both kinds of Chinese, else English. */
+export const checkFor = (lang) => CHECK[lang.startsWith("zh") ? "zh" : "en"];
+
 /** Command-line messages, by language. */
-export const CLI = {
+const CLI = {
   zh: {
     noRecord: "找不到检查记录。先让你的 AI 走查一次（.uxrover/reports/*.json）。",
     badJson: (f, e) => `${f} 不是有效的 JSON：${e}`,
@@ -434,3 +465,4 @@ export const CLI = {
     agents: "added a section to AGENTS.md (Codex)",
   },
 };
+export const cliFor = (lang) => ({ ...CLI.en, ...(CLI[lang] ?? FILES[lang]?.cli) });

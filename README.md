@@ -64,6 +64,8 @@ npx uxrover init
 3. Your AI also needs a browser tool, such as Playwright MCP. The walkthrough skill offers to install one if it's missing.
 4. Ask your AI: *"Check the checkout flow on localhost:3000 with UXRover, region US."*
 
+The report comes in the language you talk to your AI in: English, German, Spanish, French, Portuguese, Japanese, Korean, and Simplified or Traditional Chinese have their own headings.
+
 ## CLI
 
 ```

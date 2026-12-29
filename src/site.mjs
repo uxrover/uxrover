@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { CSS } from "./styles.mjs";
-import { CHECK, langOf, textFor } from "./i18n.mjs";
+import { checkFor, langOf, textFor } from "./i18n.mjs";
 import { arr, escText as t, escAttr as a, model, pad, sevTag, siteName, str } from "./render.mjs";
 import { cell, one } from "./markdown.mjs";
 import { flowLabel, flowPrompt } from "./next.mjs";
@@ -21,8 +21,8 @@ export const langOfPlan = (plan) => langOf({ meta: { lang: plan && plan.lang }, 
 /** Check a plan file and load each flow's record. Errors stop the overview; warnings don't. */
 export function loadSite(plan, root = process.cwd()) {
   const errors = [], warnings = [];
-  if (!plan || typeof plan !== "object") return { errors: [CHECK.en.notObject], warnings, flows: [] };
-  const C = CHECK[langOfPlan(plan)].site;
+  if (!plan || typeof plan !== "object") return { errors: [checkFor("en").notObject], warnings, flows: [] };
+  const C = checkFor(langOfPlan(plan)).site;
   if (plan.schema !== SITE_SCHEMA) errors.push(`schema: ${C.schema}`);
   if (plan.site_run && !RUN.test(str(plan.site_run))) warnings.push(`site_run: ${C.runId}`);
   if (!Array.isArray(plan.flows) || !plan.flows.length) { errors.push(`flows: ${C.noFlows}`); return { errors, warnings, flows: [] }; }
@@ -125,7 +125,7 @@ export function renderSite(S) {
 <section class="d12r-sec d12r-wide" aria-labelledby="s-flows">
   <h2 id="s-flows" class="d12r-h">${T.siteFlows}<em>${T.siteFlowsEm(S.high, S.medium, S.low)}</em></h2>
   ${S.vs ? `<p class="small">${t(T.siteTotalsVs(S.vs.gone, S.vs.still, S.vs.fresh))}</p>` : ""}
-  <div class="d12r-scroll"><table class="table d12r-list"><thead><tr><th>${T.siteThFlow}</th><th>${T.siteThState}</th><th>${T.siteThIssues}</th><th class="num">${T.siteThScore}</th><th>${T.siteThMs}</th><th>${T.siteThVs}</th><th>${T.siteThReport}</th></tr></thead>
+  <div class="d12r-scroll"><table class="table"><thead><tr><th>${T.siteThFlow}</th><th>${T.siteThState}</th><th>${T.siteThIssues}</th><th class="num">${T.siteThScore}</th><th>${T.siteThMs}</th><th>${T.siteThVs}</th><th>${T.siteThReport}</th></tr></thead>
   <tbody>${rows}</tbody></table></div>
 </section>
 ${dups}

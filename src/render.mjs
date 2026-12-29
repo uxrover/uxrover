@@ -17,7 +17,7 @@ export const arr = (v) => (Array.isArray(v) ? v : []);
 export const marketsOf = (m) => m.region !== "eu" ? "" : (Array.isArray(m.markets) ? m.markets : typeof m.markets === "string" ? m.markets.split(",") : [])
   .map((x) => String(x).trim().toLowerCase()).filter((x) => /^[a-z]{2}$/.test(x)).map((x) => x.toUpperCase()).join(", ");
 /** The region as shown: "EU (DE, FR)". */
-const withMarkets = (T, label, m) => (label && marketsOf(m) ? (T.REGION.eu === "欧盟" ? `${label}（${marketsOf(m)}）` : `${label} (${marketsOf(m)})`) : label || "");
+const withMarkets = (T, label, m) => (label && marketsOf(m) ? `${label}${T.lp}${marketsOf(m)}${T.rp}` : label || "");
 export const regionLabel = (T, m) => withMarkets(T, T.REGION[m.region], m);
 export const str = (v) => (v == null ? "" : typeof v === "string" ? v : typeof v === "number" ? String(v) : "");
 export const num = (v, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v != null ? Number(v) : d);
@@ -198,18 +198,18 @@ const legalTag = (M, f) => (f.legal_effect ? `<span class="d12r-st d12r-st--void
 const stTag = (M, s) => (ST[s] ? `<span class="d12r-st d12r-st--${s}">${stLabel(M, s)}</span>` : "");
 const ref = (M, n) => (M.nos.has(n) ? `<a class="d12r-ref" href="#f${n}">${pad(n)}</a>` : "");
 const refs = (M, ns) => arr(ns).map((n) => ref(M, num(n))).join("");
-/** escape, then turn "问题 01" / "Issue 01" and "（02、03）" / "(02, 03)" into links to existing findings */
+/** escape, then turn "Issue 01", "issues 01 and 02", "问题 01" and "(02, 03)" into links to existing findings */
+const AND = "(?:,|、|，|&amp;|and|und|et|y|e|と|와|과|和)";
 function linked(M, s) {
   const link = (d) => (M.nos.has(Number(d)) ? `<a href="#f${Number(d)}">${d}</a>` : d);
-  if (M.lang === "en") {
-    return t(s).replace(/\b([Ii]ssues?)\s(\d{2}(?:\s*(?:,|and|&amp;)\s*\d{2})*)(?!\d)/g, (_, w, list) => `${w} ${list.replace(/\d{2}/g, link)}`);
-  }
-  return t(s)
-    .replace(/问题\s?(\d{2})(?!\d)/g, (_, d) => `问题 ${link(d)}`)
-    .replace(/（(\d{2}(?:\s*[、，,]\s*\d{2})*)）/g, (_, list) => `（${list.replace(/\d{2}/g, link)}）`);
+  const list = String.raw`\d{2}(?:\s*${AND}\s*\d{2})*`, all = (x) => x.replace(/\d{2}/g, link);
+  const cjk = /^(zh|ja|ko)/.test(M.lang);
+  const out = t(s).replace(new RegExp(String.raw`${cjk ? "" : "(?<![\\p{L}])"}(${M.T.issueWord})(\s?)(${list})(?!\d)`, "giu"), (_, w, gap, ds) => `${w}${M.lang === "zh" ? " " : gap}${all(ds)}`);
+  // a bare "(02, 03)"; outside CJK only zero-padded numbers, so a count in brackets stays text
+  return out.replace(new RegExp(String.raw`([（(])(${cjk ? list : list.replaceAll(String.raw`\d{2}`, String.raw`0\d`)})([）)])`, "g"), (_, l, ds, r) => l + all(ds) + r);
 }
 const btnCopy = (act, label, primary) =>
-  `<button type="button" class="btn ${primary ? "btn--primary" : "btn--outline"} btn--sm" data-act="${act}" aria-live="polite">${icon("copy")} <span data-label>${label}</span></button>`;
+  `<button type="button" class="btn ${primary ? "btn--primary" : "btn--ghost"}" data-act="${act}" aria-live="polite">${icon("copy")} <span data-label>${label}</span></button>`;
 
 /** The site as a heading: a long address may break before a dot, not inside a word. */
 export const siteName = (s) => t(s).replace(/\./g, "<wbr>.");
@@ -223,8 +223,8 @@ function cover(M) {
   <div class="d12r-cover__row">
     <div><h1>${siteName(m.site)} ${t(m.flow_title || m.flow)}</h1><p class="d12r-cover__sub">${sub}</p></div>
     <div class="d12r-actions">
-      <button type="button" class="btn btn--outline btn--sm" data-act="print">${icon("download")} ${T.pdf}</button>
       ${M.findings.length ? btnCopy("copy-all", T.copyAll, true) : ""}
+      <button type="button" class="btn btn--ghost" data-act="print">${icon("download")} ${T.pdf}</button>
     </div>
   </div>
 </header>`;
@@ -253,7 +253,7 @@ function compareBlock(M) {
   return `<div class="d12r-cmp" aria-label="${T.compare}">
   <div class="d12r-cmp__head"><h3>${T.compare}</h3>${head}</div>
   <dl class="d12r-cmp__tally">${cells.map(([s, v]) => `<div class="${v ? "" : "is-zero"}"><dt>${stTag(M, s)}</dt><dd>${v}</dd></div>`).join("")}</dl>
-  ${rows || freshRow ? `<div class="d12r-scroll"><table class="table d12r-cmp__tbl"><thead><tr><th>${T.thLast}</th><th>${T.thNow}</th><th class="sm-hide">${T.thWhy}</th></tr></thead>
+  ${rows || freshRow ? `<div class="d12r-scroll"><table class="table stackable"><thead><tr><th>${T.thLast}</th><th>${T.thNow}</th><th class="sm-hide">${T.thWhy}</th></tr></thead>
     <tbody>${rows}${freshRow}</tbody></table></div>` : ""}
   <p class="micro dim">${T.cmpNote}</p>
 </div>`;
@@ -277,7 +277,7 @@ function summary(M) {
   }
   const sev = ["high", "medium", "low"].map((s) => [s, M.count(s)]);
   return `<section class="d12r-sec d12r-sum" aria-labelledby="s-sum">
-  <h2 id="s-sum" class="d12r-h">${T.sum}</h2>
+  <h2 id="s-sum" class="sr-only">${T.sum}</h2>
   <div class="d12r-sum__grid">
     <div>
       <p class="d12r-lede">${linked(M, S.lede)}</p>
@@ -287,7 +287,7 @@ function summary(M) {
       <div class="d12r-score__n"><b>${M.score}</b><span>/100</span></div>
       ${prev || `<p class="small dim">${T.scoreOnly}</p>`}
       <dl class="d12r-tally">${sev.map(([s, n]) => `<div><dt>${sevTag(M, s)}</dt><dd><span class="d12r-bar"><i class="d12r-bar--${s}" style="width:${Math.round((n / total) * 100)}%"></i></span><b>${n}</b></dd></div>`).join("")}${
-        M.milestones.length ? `<div><dt class="micro">${T.milestones}</dt><dd><span class="d12r-bar"><i class="d12r-bar--ok" style="width:${Math.round((reached / M.milestones.length) * 100)}%"></i></span><b>${reached}/${M.milestones.length}</b></dd></div>` : ""}</dl>
+        M.milestones.length ? `<div><dt class="micro">${T.milestones}</dt><dd><span class="d12r-bar"><i style="width:${Math.round((reached / M.milestones.length) * 100)}%"></i></span><b>${reached}/${M.milestones.length}</b></dd></div>` : ""}</dl>
       <p class="micro dim">${T.formula}</p>
     </aside></div>
   </div>
@@ -303,21 +303,16 @@ function scope(M) {
   const device = [T.DEVICE[m.device] || str(m.device), str(m.browser), str(m.viewport)].filter(Boolean).join(" · ");
   const packs = [T.generalRules, withMarkets(T, T.REGION_PACK[m.region], m)].filter(Boolean).join(" + ");
   const rows = [
-    [T.rowEntry, m.entry ? `<span class="mono">${t(m.entry)}</span>` : t(m.site), false],
-    [T.rowDevice, t(device), false],
-    [T.rowScenario, t(m.scenario), true],
-    [T.rowBoundary, t(m.boundary), true],
-    [T.rowRun, [t(m.tool), m.start || m.end ? `${t(m.start)}–${t(m.end)}` : "", mins != null ? T.mins(mins) : ""].filter(Boolean).join(" · "), false],
-    [T.rowCover, T.coverage(M.steps.length, pages, shots), false],
-    [T.rowRules, (m.rules_used != null ? T.rulesUsed(num(m.rules_used)) : "") + packs, false],
-    [T.rowReview, t(m.review), false],
+    [T.rowEntry, m.entry ? `<span class="mono">${t(m.entry)}</span>` : t(m.site)],
+    [T.rowDevice, t(device)],
+    [T.rowScenario, t(m.scenario)],
+    [T.rowBoundary, t(m.boundary)],
+    [T.rowRun, [t(m.tool), m.start || m.end ? `${t(m.start)}–${t(m.end)}` : "", mins != null ? T.mins(mins) : ""].filter(Boolean).join(" · ")],
+    [T.rowCover, T.coverage(M.steps.length, pages, shots)],
+    [T.rowRules, (m.rules_used != null ? T.rulesUsed(num(m.rules_used)) : "") + packs],
+    [T.rowReview, t(m.review)],
   ].filter((r) => r[1]);
-  let col = 0;
-  const cells = rows.map(([k, v, wide]) => {
-    const cls = wide ? "wide" : col++ % 2 === 0 ? "is-l" : "";
-    if (wide) col = 0;
-    return `<div class="${cls}"><dt>${k}</dt><dd>${v}</dd></div>`;
-  }).join("");
+  const cells = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   const lockedN = M.lockedN, fam = M.lockedFamilies;
   const lock = lockedN > 0 || M.notChecked.length
     ? `<div class="d12r-lock" aria-label="${T.notChecked}"><h3>${T.notChecked}</h3>
@@ -337,8 +332,8 @@ function list(M) {
   const withSt = !!M.cmp;
   return `<section class="d12r-sec" aria-labelledby="s-list">
   <h2 id="s-list" class="d12r-h">${T.list}<em>${T.listEm(M.findings.length, c("high"), c("medium"), c("low"))}</em></h2>
-  ${M.findings.length ? `<div class="d12r-scroll"><table class="table d12r-list"><thead><tr><th>${T.thNo}</th><th>${T.thSev}</th><th>${T.thIssue}</th>${withSt ? `<th>${T.thVsLast}</th>` : ""}<th class="md-hide">${T.thPage}</th></tr></thead>
-    <tbody>${M.findings.map((f) => `<tr><td>${ref(M, f.no)}</td><td>${sevTag(M, f.severity)}</td><td><a class="d12r-list__t" href="#f${f.no}">${t(f.title)}</a>${f.legal_effect ? ` ${legalTag(M, f)}` : ""}</td>${withSt ? `<td class="nowrap">${stTag(M, M.statusOf(f.no))}</td>` : ""}<td class="nowrap small md-hide">${t(f.page)}</td></tr>`).join("")}</tbody></table></div>`
+  ${M.findings.length ? `<div class="d12r-scroll"><table class="table stackable"><thead><tr><th>${T.thNo}</th><th>${T.thSev}</th><th>${T.thIssue}</th>${withSt ? `<th>${T.thVsLast}</th>` : ""}<th class="md-hide">${T.thPage}</th></tr></thead>
+    <tbody>${M.findings.map((f) => `<tr><td class="nowrap">${ref(M, f.no)}</td><td class="nowrap">${sevTag(M, f.severity)}</td><td><a class="d12r-list__t" href="#f${f.no}">${t(f.title)}</a>${f.legal_effect ? ` ${legalTag(M, f)}` : ""}</td>${withSt ? `<td class="nowrap">${stTag(M, M.statusOf(f.no))}</td>` : ""}<td class="nowrap small md-hide">${t(f.page)}</td></tr>`).join("")}</tbody></table></div>`
     : `<p class="dim">${T.noFindings}</p>`}
 </section>`;
 }
@@ -350,7 +345,7 @@ function flow(M) {
   const n = M.milestones.length;
   return `<section class="d12r-sec" aria-labelledby="s-flow">
   <h2 id="s-flow" class="d12r-h">${T.flow}<em>${T.flowEm(n, reached)}</em></h2>
-  <ol class="d12r-flow" style="--n:${Math.min(n, 5)}">${M.milestones.map((m, i) => {
+  <ol class="d12r-flow">${M.milestones.map((m, i) => {
     const no = num(m.n, i + 1);
     const iss = M.findings.filter((f) => num(f.milestone) === no).map((f) => f.no);
     const st = MS[m.state] ? m.state : "reached";
@@ -368,7 +363,7 @@ function promiseTable(M) {
   const T = M.T;
   const bad = M.promises.filter((p) => p.verdict === "broken").length;
   return `<h3 class="d12r-sub">${T.promises}<em>${T.promEm(M.promises.length, bad)}</em></h3>
-  <div class="d12r-scroll"><table class="table d12r-list"><thead><tr><th>${T.thPromise}</th><th class="nowrap">${T.thNoted}</th><th>${T.thLater}</th><th class="nowrap">${T.thIssue}</th></tr></thead>
+  <div class="d12r-scroll"><table class="table stackable"><thead><tr><th>${T.thPromise}</th><th class="nowrap">${T.thNoted}</th><th>${T.thLater}</th><th class="nowrap">${T.thIssue}</th></tr></thead>
     <tbody>${M.promises.map((p) => `<tr><td>${t(p.text)}</td><td class="nowrap small">${T.step(num(p.step))}${str(p.page) ? ` · ${t(p.page)}` : ""}</td>
       <td class="small"><span class="d12r-pr d12r-pr--${p.verdict}">${T.PROMISE[p.verdict]}</span>${p.verdictAt != null ? ` ${T.step(p.verdictAt)}` : ""}${p.verdictNote ? `${T.colon}${t(p.verdictNote)}` : ""}</td>
       <td class="nowrap">${p.finding != null && M.nos.has(num(p.finding)) ? ref(M, num(p.finding)) : ""}</td></tr>`).join("")}</tbody></table></div>`;
@@ -421,7 +416,7 @@ function evidence(M, f, imgs, sets) {
 
 function moneyTable(tb) {
   if (!tb || typeof tb !== "object" || !arr(tb.head).length) return "";
-  const cjk = /[㐀-鿿]/;
+  const cjk = /[\u3040-\u30ff㐀-鿿\uac00-\ud7af]/;
   return `<div class="d12r-tbl"><table class="table"><thead><tr>${arr(tb.head).map((h) => `<th>${t(h)}</th>`).join("")}</tr></thead>
     <tbody>${arr(tb.rows).filter(Boolean).map((r) => {
       const bad = arr(r.bad).map(Number);
@@ -454,9 +449,9 @@ function issue(M, f, imgs, sets) {
       ${rules.length ? `<section><h4>${T.basis}</h4><ul class="d12r-basis">${rules.map((r) =>
         `<li data-rule="${a(r.id)}"><p>${t(r.say)}</p><span class="micro dim">${arr(r.sources).map(cite).filter(Boolean).join(T.semi)}</span></li>`).join("")}</ul>${f.legal_effect ? `<p style="margin-top:8px"><span class="micro dim">${T.LEGAL_NOTE[f.legal_effect]}</span></p>` : ""}</section>` : ""}
       ${str(f.prompt) ? `<div class="d12r-fix" data-copy-scope>
-        <div class="d12r-fix__bar"><b>${T.prompt}</b><span class="micro dim">${T.promptHint}</span>
-          <span class="d12r-fix__btns"><button type="button" class="btn btn--ghost btn--sm" data-act="more" aria-expanded="false">${T.more}</button>${btnCopy("copy", T.copy)}</span></div>
+        <b>${T.prompt}</b><span class="micro dim">${T.promptHint}</span>
         <p class="d12r-prompt d12r-clamp" data-copy-src>${t(f.prompt)}</p>
+        <span class="d12r-fix__btns">${btnCopy("copy", T.copy, true)}<button type="button" class="btn btn--ghost" data-act="more" aria-expanded="false">${T.more}</button></span>
       </div>` : ""}
     </div>
   </div>
@@ -465,7 +460,7 @@ function issue(M, f, imgs, sets) {
 
 function details(M, imgs, sets) {
   if (!M.findings.length) return "";
-  return `<section class="d12r-sec d12r-details" aria-labelledby="s-detail">
+  return `<section class="d12r-sec d12r-wide" aria-labelledby="s-detail">
   <h2 id="s-detail" class="d12r-h">${M.T.details}</h2>
   ${M.findings.map((f) => issue(M, f, imgs, sets)).join("\n")}
 </section>`;
@@ -501,9 +496,9 @@ function stepLog(M, imgs, sets) {
   if (shots.length) sets.steps = shots;
   return `<section class="d12r-sec" aria-labelledby="s-a">
   <h2 id="s-a" class="d12r-h">${T.log}<em>${T.logEm(M.steps.length)}</em></h2>
-  ${M.steps.length ? `<div class="d12r-scroll"><table class="table d12r-log" id="r-log"><thead><tr><th class="num">${T.thStep}</th><th>${T.thPage}</th><th>${T.thAction}</th><th>${T.thLinked}</th><th><span class="sr-only">${T.shot}</span></th></tr></thead>
+  ${M.steps.length ? `<div class="d12r-scroll"><table class="table stackable d12r-log" id="r-log"><thead><tr><th class="num">${T.thStep}</th><th>${T.thPage}</th><th>${T.thAction}</th><th>${T.thLinked}</th><th><span class="sr-only">${T.shot}</span></th></tr></thead>
     <tbody>${rows}</tbody></table></div>
-  ${M.steps.length > 12 ? `<button type="button" class="btn btn--outline btn--sm d12r-more" data-act="log-more" aria-controls="r-log">${T.showAll(M.steps.length)}</button>` : ""}`
+  ${M.steps.length > 12 ? `<button type="button" class="btn btn--ghost d12r-more" data-act="log-more" aria-controls="r-log">${T.showAll(M.steps.length)}</button>` : ""}`
     : `<p class="dim">${T.noSteps}</p>`}
 </section>`;
 }
@@ -520,7 +515,7 @@ function sources(M) {
   const rows = [...by.values()].sort((x, y) => x.id.localeCompare(y.id));
   return `<section class="d12r-sec" aria-labelledby="s-b">
   <h2 id="s-b" class="d12r-h">${T.sources}<em>${T.srcEm(rows.length)}</em></h2>
-  ${rows.length ? `<div class="d12r-scroll"><table class="table d12r-src"><thead><tr><th>${T.thReq}</th><th>${T.thSrc}</th><th>${T.thUsed}</th></tr></thead>
+  ${rows.length ? `<div class="d12r-scroll"><table class="table stackable d12r-src"><thead><tr><th>${T.thReq}</th><th>${T.thSrc}</th><th>${T.thUsed}</th></tr></thead>
     <tbody>${rows.map((r) => `<tr data-rule="${a(r.id)}"><td><p class="small">${t(r.say)}</p></td>
       <td class="micro">${r.sources.map(cite).filter(Boolean).map((c) => `<div>${c}</div>`).join("")}</td>
       <td class="nowrap">${refs(M, r.used)}</td></tr>`).join("")}</tbody></table></div>` : ""}

@@ -2,11 +2,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CLI, consoleLang } from "./i18n.mjs";
+import { cliFor, consoleLang } from "./i18n.mjs";
 
 const SKILL = resolve(dirname(fileURLToPath(import.meta.url)), "..", "skill");
 
-export function init(root = process.cwd(), { force = false, say = CLI[consoleLang()] } = {}) {
+export function init(root = process.cwd(), { force = false, say = cliFor(consoleLang()) } = {}) {
   const done = [];
   const put = (rel, text) => {
     const p = join(root, rel);

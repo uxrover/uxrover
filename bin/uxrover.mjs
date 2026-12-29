@@ -5,14 +5,14 @@ import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, statSy
 import { dirname, join, relative, resolve } from "node:path";
 import { init } from "../src/init.mjs";
 import { validateReport } from "../src/validate.mjs";
-import { CLI, consoleLang, langOf } from "../src/i18n.mjs";
+import { cliFor, consoleLang, langOf } from "../src/i18n.mjs";
 
 const [cmd = "help", ...rest] = process.argv.slice(2);
 const flag = (f) => rest.includes(f);
 const arg = rest.find((a) => !a.startsWith("--"));
 const root = process.cwd();
 // the system's language until a report is read; then the report's
-let say = CLI[consoleLang()];
+let say = cliFor(consoleLang());
 
 /** The walkthrough records, newest first (file names start YYYY-MM-DD-HHmm, optionally -<flow>, so the name orders them). */
 function reports() {
@@ -26,7 +26,7 @@ function load(file) {
   if (!file || !existsSync(file)) { console.error(say.noRecord); process.exit(2); }
   let r;
   try { r = JSON.parse(readFileSync(file, "utf8")); } catch (e) { console.error(say.badJson(file, e.message)); process.exit(2); }
-  if (r && typeof r === "object") say = CLI[langOf(r)];
+  if (r && typeof r === "object") say = cliFor(langOf(r));
   return r;
 }
 /** The newest earlier record of the same site, flow and device: the one this report is compared with. */
@@ -85,7 +85,7 @@ if (cmd === "init") {
   if (!file || !existsSync(file)) { console.error(say.noPlan); process.exit(2); }
   const plan = load(file);
   const { loadSite, siteModel, renderSite, renderSiteMarkdown, langOfPlan } = await import("../src/site.mjs");
-  say = CLI[langOfPlan(plan)];
+  say = cliFor(langOfPlan(plan));
   const v = loadSite(plan, root); show(v);
   if (v.errors.length && !flag("--force")) { console.log(say.fixFirst); process.exit(1); }
   const S = siteModel(plan, v.flows);

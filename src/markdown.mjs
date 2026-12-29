@@ -80,7 +80,7 @@ export function renderMarkdown(report, { previous } = {}) {
     if (rules.length) out.push(`- ${T.basis}${T.colon}${rules.map(ruleLine).join(T.mdRuleJoin)}`);
     if (f.legal_effect) out.push(`- ${T.LEGAL_NOTE[f.legal_effect]}`);
     if (one(f.fingerprint)) out.push(`- ${T.mdFingerprint}${T.colon}\`${one(f.fingerprint)}\``);
-    if (str(f.prompt).trim()) out.push(`- ${T.prompt}${T.colon.trim() === "：" ? "：" : ":"}`, "", ...str(f.prompt).trim().split("\n").map((l) => `  ${l}`));
+    if (str(f.prompt).trim()) out.push(`- ${T.prompt}${T.colon.trimEnd()}`, "", ...str(f.prompt).trim().split("\n").map((l) => `  ${l}`));
     out.push("");
   }
 
