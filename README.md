@@ -64,6 +64,8 @@ npx uxrover init
 3. Your AI also needs a browser tool, such as Playwright MCP. The walkthrough skill offers to install one if it's missing.
 4. Ask your AI: *"Check the checkout flow on localhost:3000 with UXRover, region US."*
 
+Phones (beta): your AI can check an app in the iOS Simulator, an Android emulator or on your own phone connected by USB, and your website in Safari on a real iPhone, with mobile-mcp. A real iPhone needs a Mac with Xcode and an Apple developer certificate. No cloud devices.
+
 The report comes in the language you talk to your AI in: English, German, Spanish, French, Portuguese, Japanese, Korean, and Simplified or Traditional Chinese have their own headings.
 
 ## CLI
